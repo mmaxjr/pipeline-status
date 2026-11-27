@@ -52,10 +52,24 @@ func printRuns(runs []run) {
 	}
 }
 
+func outputRuns(runs []run, asJSON bool) error {
+	if asJSON {
+		encoded, err := json.MarshalIndent(runs, "", "  ")
+		if err != nil {
+			return fmt.Errorf("encode workflow output: %w", err)
+		}
+		fmt.Println(string(encoded))
+		return nil
+	}
+	printRuns(runs)
+	return nil
+}
+
 func main() {
 	repository := flag.String("repo", "", "GitHub repository, for example owner/name")
 	workflow := flag.String("workflow", "", "workflow name or file")
 	limit := flag.Int("limit", 10, "maximum number of runs")
+	asJSON := flag.Bool("json", false, "print machine-readable JSON")
 	flag.Parse()
 	if *repository == "" {
 		fmt.Fprintln(os.Stderr, "--repo is required")
@@ -70,5 +84,8 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	printRuns(runs)
+	if err := outputRuns(runs, *asJSON); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 }
